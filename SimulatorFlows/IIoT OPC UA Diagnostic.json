@@ -1,0 +1,329 @@
+[
+    {
+        "id": "f1e2b3c4d5e6a7b8",
+        "type": "tab",
+        "label": "IIoT OPC UA Diagnostic",
+        "disabled": false,
+        "info": "Checks if OPCUA-IIoT-Server-Variable is registered and shows package version."
+    },
+    {
+        "id": "a1c2d3e4f5g6h7i8",
+        "type": "inject",
+        "z": "f1e2b3c4d5e6a7b8",
+        "name": "Check IIoT Nodes (Admin API)",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 210,
+        "y": 140,
+        "wires": [
+            [
+                "b1c2d3e4f5g6h7i9"
+            ]
+        ]
+    },
+    {
+        "id": "b1c2d3e4f5g6h7i9",
+        "type": "change",
+        "z": "f1e2b3c4d5e6a7b8",
+        "name": "Set URL (/nodes)",
+        "rules": [
+            {
+                "t": "set",
+                "p": "url",
+                "pt": "msg",
+                "to": "http://localhost:1880/nodes/node-red-contrib-iiot-opcua",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "headers",
+                "pt": "msg",
+                "to": "{\"Accept\":\"application/json\"}",
+                "tot": "json"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 470,
+        "y": 140,
+        "wires": [
+            [
+                "c1d2e3f4g5h6i7j8"
+            ]
+        ]
+    },
+    {
+        "id": "c1d2e3f4g5h6i7j8",
+        "type": "http request",
+        "z": "f1e2b3c4d5e6a7b8",
+        "name": "GET /nodes/node-red-contrib-iiot-opcua",
+        "method": "GET",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "senderr": false,
+        "x": 800,
+        "y": 140,
+        "wires": [
+            [
+                "d1e2f3g4h5i6j7k8"
+            ]
+        ]
+    },
+    {
+        "id": "d1e2f3g4h5i6j7k8",
+        "type": "json",
+        "z": "f1e2b3c4d5e6a7b8",
+        "name": "Parse JSON",
+        "property": "payload",
+        "action": "",
+        "pretty": false,
+        "x": 1040,
+        "y": 140,
+        "wires": [
+            [
+                "e1f2g3h4i5j6k7l8"
+            ]
+        ]
+    },
+    {
+        "id": "e1f2g3h4i5j6k7l8",
+        "type": "function",
+        "z": "f1e2b3c4d5e6a7b8",
+        "name": "Extract node types & check",
+        "func": "let payload = msg.payload;\nlet types = [];\n\n// The Admin API can return different shapes depending on version\nif (Array.isArray(payload)) {\n    payload.forEach(m => {\n        if (m?.types) types = types.concat(m.types);\n        if (m?.nodes) m.nodes.forEach(n => { if (n?.types) types = types.concat(n.types); });\n    });\n} else if (payload && typeof payload === 'object') {\n    if (payload?.types) types = types.concat(payload.types);\n    if (payload?.nodes) payload.nodes.forEach(n => { if (n?.types) types = types.concat(n.types); });\n}\n\n// Normalize & uniq\ntypes = [...new Set(types.map(t => String(t)))];\n\nconst needle = 'OPCUA-IIoT-Server-Variable';\nconst hasExact = types.includes(needle);\nconst hasFuzzy = types.some(t => /server[- ]?variable/i.test(t));\n\nmsg.types = types;\nmsg.hasServerVariable = hasExact || hasFuzzy;\nmsg.payload = {\n    hasServerVariable: msg.hasServerVariable,\n    foundTypes: types.sort()\n};\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1320,
+        "y": 140,
+        "wires": [
+            [
+                "g1h2i3j4k5l6m7n8",
+                "h1i2j3k4l5m6n7o8"
+            ]
+        ]
+    },
+    {
+        "id": "g1h2i3j4k5l6m7n8",
+        "type": "switch",
+        "z": "f1e2b3c4d5e6a7b8",
+        "name": "Has Server Variable?",
+        "property": "hasServerVariable",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "true"
+            },
+            {
+                "t": "false"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2,
+        "x": 1580,
+        "y": 140,
+        "wires": [
+            [
+                "i1j2k3l4m5n6o7p8"
+            ],
+            [
+                "j1k2l3m4n5o6p7q8"
+            ]
+        ]
+    },
+    {
+        "id": "h1i2j3k4l5m6n7o8",
+        "type": "debug",
+        "z": "f1e2b3c4d5e6a7b8",
+        "name": "All IIoT types (from Admin API)",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1610,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "i1j2k3l4m5n6o7p8",
+        "type": "template",
+        "z": "f1e2b3c4d5e6a7b8",
+        "name": "✅ Found message",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "✅ **OPCUA-IIoT-Server-Variable** is **LOADED** in Node-RED.\nTypes present: {{types.length}}\n",
+        "output": "str",
+        "x": 1840,
+        "y": 120,
+        "wires": [
+            [
+                "k1l2m3n4o5p6q7r8"
+            ]
+        ]
+    },
+    {
+        "id": "j1k2l3m4n5o6p7q8",
+        "type": "template",
+        "z": "f1e2b3c4d5e6a7b8",
+        "name": "❌ Not found message",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "❌ **OPCUA-IIoT-Server-Variable** not found in registered node types.\nHints:\n- Confirm the package is installed: `npm list node-red-contrib-iiot-opcua`\n- Restart Node-RED and check startup logs for load warnings\n- Reinstall with `--unsafe-perm` if running in Docker/Linux\n",
+        "output": "str",
+        "x": 1850,
+        "y": 160,
+        "wires": [
+            [
+                "k1l2m3n4o5p6q7r8"
+            ]
+        ]
+    },
+    {
+        "id": "k1l2m3n4o5p6q7r8",
+        "type": "debug",
+        "z": "f1e2b3c4d5e6a7b8",
+        "name": "Result (human-readable)",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 2100,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "p1q2r3s4t5u6v7w8",
+        "type": "inject",
+        "z": "f1e2b3c4d5e6a7b8",
+        "name": "Check IIoT Package (Shell)",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 220,
+        "y": 280,
+        "wires": [
+            [
+                "q1r2s3t4u5v6w7x8"
+            ]
+        ]
+    },
+    {
+        "id": "q1r2s3t4u5v6w7x8",
+        "type": "exec",
+        "z": "f1e2b3c4d5e6a7b8",
+        "command": "npm list node-red-contrib-iiot-opcua --json",
+        "addpay": false,
+        "append": "",
+        "useSpawn": "false",
+        "timer": "",
+        "winHide": false,
+        "oldrc": false,
+        "name": "npm list --json",
+        "x": 520,
+        "y": 280,
+        "wires": [
+            [
+                "r1s2t3u4v5w6x7y8"
+            ],
+            [],
+            [
+                "s1t2u3v4w5x6y7z8"
+            ]
+        ]
+    },
+    {
+        "id": "r1s2t3u4v5w6x7y8",
+        "type": "json",
+        "z": "f1e2b3c4d5e6a7b8",
+        "name": "Parse npm JSON",
+        "property": "payload",
+        "action": "",
+        "pretty": false,
+        "x": 740,
+        "y": 280,
+        "wires": [
+            [
+                "t1u2v3w4x5y6z7a8"
+            ]
+        ]
+    },
+    {
+        "id": "t1u2v3w4x5y6z7a8",
+        "type": "function",
+        "z": "f1e2b3c4d5e6a7b8",
+        "name": "Summarize npm result",
+        "func": "let p = msg.payload;\nlet version = p?.dependencies?.[\"node-red-contrib-iiot-opcua\"]?.version;\nmsg.payload = version \n  ? `📦 node-red-contrib-iiot-opcua version installed: ${version}`\n  : \"⚠️ node-red-contrib-iiot-opcua not found by npm in this directory (is Node-RED using a different userDir?)\";\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 990,
+        "y": 280,
+        "wires": [
+            [
+                "u1v2w3x4y5z6a7b8"
+            ]
+        ]
+    },
+    {
+        "id": "u1v2w3x4y5z6a7b8",
+        "type": "debug",
+        "z": "f1e2b3c4d5e6a7b8",
+        "name": "npm result",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 1210,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "s1t2u3v4w5x6y7z8",
+        "type": "debug",
+        "z": "f1e2b3c4d5e6a7b8",
+        "name": "npm error",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 740,
+        "y": 320,
+        "wires": []
+    }
+]

@@ -1,0 +1,15 @@
+npm install node-red-contrib-ipfs-client
+npm install node-red-contrib-opcua
+npm install node-red-contrib-http-request-tjey
+npm install node-red-node-email
+npm install node-red-node-ping
+npm install node-red-configurable-ping
+npm install node-red-contrib-influxdb
+npm install sqlite-plugin-red
+
+npm install node-red-contrib-opcua-server
+
+
+npm install node-red-dashboard
+npm install node-red-contrib-web-worldmap
+npm install node-red-contrib-iiot-opcua

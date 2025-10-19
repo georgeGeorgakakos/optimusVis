@@ -1,0 +1,148 @@
+/* login-theme.css - OptimusDB Custom Login Theme */
+.red-ui-header::before {
+    content: "OptimusDB UI";
+    font-weight: 600;
+    color: #ffffff;
+    font-size: 16px;
+    padding-left: 12px;
+    display: inline-block;
+}
+
+/* General editor background */
+body, .red-ui-editor, .red-ui-sidebar {
+    background-color: #f0f4f8 !important;
+    font-family: 'Segoe UI', sans-serif !important;
+}
+
+/* Sidebar panel */
+.red-ui-sidebar {
+    background-color: #ffffff !important;
+    color: #333333 !important;
+}
+
+/* Header bar */
+.red-ui-header {
+    background-color: #162D73 !important;
+    color: #ffffff !important;
+}
+
+/* Node workspace grid */
+.red-ui-workspace {
+    background-color: #ffffff !important;
+}
+
+/* Tabs */
+.red-ui-tab {
+    background-color: #eaeaea !important;
+    color: #000000 !important;
+}
+.red-ui-tab.active {
+    background-color: #d0d0d0 !important;
+    color: #000000 !important;
+}
+
+/* Deploy button */
+.red-ui-header-button {
+    background-color: #0f4c81 !important;
+    border-radius: 4px !important;
+    color: #ffffff !important;
+}
+.red-ui-header-button:hover {
+    background-color: #146292 !important;
+}
+
+/* Flow label input */
+.red-ui-editor .red-ui-text-input {
+    background-color: #f9f9f9;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+
+body#login {
+    background-color: #101820 !important;
+    color: #ffffff !important;
+    font-family: 'Segoe UI', sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+/* Replace default Node-RED logo */
+img#node-dialog-login-image[src*="node-red-256"] {
+    display: none !important;
+}
+
+/* Inject OptimusDB logo before form */
+.node-dialog-login::before {
+    content: "";
+    display: block;
+    width: 120px;
+    height: 120px;
+    background: url("icons/swarmchestratelogin.png") no-repeat center center;
+    background-size: contain;
+    margin: 0 auto 20px;
+}
+
+/* Login form box */
+.node-dialog-login {
+    background-color: #1e1e2f !important;
+    color: #ffffff !important;
+    border: 1px solid #0f4c81;
+    border-radius: 12px;
+    padding: 24px 28px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    max-width: 400px;
+    margin: auto;
+}
+
+/* Input fields */
+.node-dialog-login input {
+    background-color: #2a2a3e !important;
+    color: #ffffff !important;
+    border: 1px solid #555;
+    border-radius: 6px;
+    padding: 8px 10px;
+    width: 100%;
+    margin-bottom: 14px;
+    font-size: 14px;
+}
+
+/* Login button */
+.node-dialog-login button {
+    background-color: #0f4c81 !important;
+    color: #ffffff !important;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: background-color 0.2s ease-in-out;
+    width: 100%;
+}
+
+/* Hover effect */
+.node-dialog-login button:hover {
+    background-color: #146292 !important;
+}
+
+/* Replace the user initials badge with imu_logo.png */
+.red-ui-user-profile {
+    background-image: url("icons/imu_logo.png");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;  /* use contain for logos */
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+
+    color: transparent !important;  /* hide initials */
+    text-indent: -9999px;
+    overflow: hidden;
+    display: inline-block;
+}
+
+/* Optional hover style */
+.red-ui-user-profile:hover {
+    filter: brightness(1.1);
+    cursor: pointer;
+}
